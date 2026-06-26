@@ -1,126 +1,128 @@
-# 📘 Sistema de Avaliação por Disciplinas
+# 📘 Course Assessment System
 
-Este sistema tem como objetivo gerenciar avaliações acadêmicas por disciplina no contexto de instituições de ensino superior. Ele organiza turmas, permite a criação e aplicação de avaliações por professores e fornece relatórios analíticos sobre o desempenho dos alunos.
+This system aims to manage academic assessments by subject in the context of higher education institutions. It organizes classes, allows the creation and application of assessments by teachers, and provides analytical reports on student performance.
 
----
-
-## 👥 Perfis de Usuário
-
-O sistema é dividido em três perfis principais:
-
-### 🧑‍💼 Administrador
-
-Responsável pelas configurações estruturais e iniciais do sistema:
-
-- Criar turmas com identificação, semestre e ano;
-- Cadastrar professores e alunos e vinculá-los às turmas;
-- Definir disciplinas associadas às turmas, com carga horária total do semestre;
-- O sistema divide automaticamente cada disciplina em dois bimestres.
+> **Note:** I developed this system for my **Databases 1** (Banco de Dados 1) class. Because it was originally a local university project, the source code, database schemas, and system outputs are in Portuguese. This README was translated into English to better showcase the project, but the system logic and SQL queries function perfectly!
 
 ---
 
-### 👨‍🏫 Professor
+## 👥 User Profiles
 
-Com acesso apenas às turmas e disciplinas sob sua responsabilidade, o professor pode:
+The system is divided into three main profiles:
 
-- Gerenciar um **banco de questões** por disciplina:
-  - **Objetivas**: enunciado, alternativas e gabarito;
-  - **Subjetivas**: enunciado e espaço para resposta aberta;
-- Criar avaliações em qualquer momento do bimestre, definindo:
-  - Questões selecionadas do seu banco;
-  - Valor atribuído a cada questão;
-  - Tempo disponível para realização da prova;
-- Fechar um bimestre, marcando-o como concluído;
-- Visualizar relatórios e gráficos:
-  - Desempenho da turma por avaliação;
-  - Comparativos entre avaliações;
-  - Evolução do desempenho por bimestre.
+### 🧑‍💼 Administrator
+
+Responsible for the structural and initial configuration of the system:
+
+- Create classes with identification, semester, and year;
+- Register teachers and students and link them to classes;
+- Define subjects associated with classes, including the total workload for the semester;
+- The system automatically divides each subject into two terms (bimesters).
 
 ---
 
-### 👨‍🎓 Aluno
+### 👨‍🏫 Teacher
 
-Alunos podem:
+With access only to the classes and subjects under their responsibility, the teacher can:
 
-- Realizar avaliações disponíveis da sua turma;
-- Consultar provas realizadas, com correções e notas;
-- Acompanhar gráficos de desempenho:
-  - Por avaliação;
-  - Por bimestre;
-  - Evolução ao longo do semestre.
-
----
-
-## 🧠 Banco de Questões
-
-Cada professor mantém seu próprio banco de questões para cada disciplina:
-
-- Questões **objetivas** (com alternativas e gabarito);
-- Questões **subjetivas** (resposta discursiva).
-
-As questões podem ser reutilizadas em avaliações diferentes. O valor atribuído a cada questão é definido no momento da montagem da prova.
+- Manage a **question bank** per subject:
+  - **Objective**: prompt, alternatives, and answer key;
+  - **Subjective**: prompt and space for open-ended response;
+- Create assessments at any time during the term, defining:
+  - Questions selected from their bank;
+  - Value assigned to each question;
+  - Time available to complete the test;
+- Close a term, marking it as completed;
+- View reports and charts:
+  - Class performance per assessment;
+  - Comparisons between assessments;
+  - Performance evolution by term.
 
 ---
 
-## 🎯 Objetivos do Sistema
+### 👨‍🎓 Student
 
-- Oferecer um ambiente prático para a criação, aplicação e análise de avaliações acadêmicas;
-- Promover uma gestão eficiente e estruturada de turmas e disciplinas;
-- Automatizar a geração de relatórios para professores e alunos;
-- Servir como base prática para o estudo de Banco de Dados, com foco em:
-  - Modelagem conceitual e relacional;
-  - Normalização;
-  - Consultas SQL com agregações, joins e subconsultas.
+Students can:
 
----
-
-## 📊 Relatórios e Gráficos Planejados
-
-O sistema contará com uma série de relatórios gerados a partir das avaliações realizadas, visando fornecer informações relevantes tanto para professores quanto para alunos. Os relatórios utilizarão operações SQL como agregações, junções, ordenações, agrupamentos e subconsultas.
+- Take available assessments for their class;
+- Consult completed tests, including corrections and grades;
+- Track performance charts:
+  - By assessment;
+  - By term;
+  - Evolution throughout the semester.
 
 ---
 
-### 👨‍🏫 Relatórios para o Professor
+## 🧠 Question Bank
 
-1. **Média da Turma por Avaliação**
-   - Mostra a média geral da turma em cada avaliação realizada.
-   - Gráfico: Barras ou linhas (ex: Avaliação 1, Avaliação 2...).
+Each teacher maintains their own question bank for each subject:
 
-2. **Comparativo entre Avaliações**
-   - Compara o desempenho da turma entre diferentes avaliações de um bimestre.
-   - Gráfico: Barras agrupadas (por avaliação e por aluno).
+- **Objective** questions (with alternatives and answer key);
+- **Subjective** questions (discursive response).
 
-3. **Evolução da Média por Bimestre**
-   - Exibe a média da turma no 1º e 2º bimestre da disciplina.
-   - Gráfico: Linha ou barra comparativa por bimestre.
-
-4. **Questões com Maior Índice de Erro**
-   - Lista as questões mais erradas pelos alunos.
-   - Gráfico: Tabela ou barra horizontal com índice de acerto.
+Questions can be reused in different assessments. The value assigned to each question is defined when assembling the test.
 
 ---
 
-### 👨‍🎓 Relatórios para o Aluno
+## 🎯 System Objectives
 
-1. **Desempenho por Avaliação**
-   - Mostra a nota obtida em cada avaliação.
-   - Gráfico: Linha de progresso ou radar chart.
-
-2. **Comparação com a Média da Turma**
-   - Compara a nota do aluno com a média da turma em uma avaliação.
-   - Gráfico: Barras lado a lado.
-
-3. **Evolução por Bimestre**
-   - Mostra a média do aluno no 1º e 2º bimestre.
-   - Gráfico: Linha ou barras comparativas.
+- Provide a practical environment for the creation, application, and analysis of academic assessments;
+- Promote efficient and structured management of classes and subjects;
+- Automate the generation of reports for teachers and students;
+- Serve as a practical basis for the study of Databases, focusing on:
+  - Conceptual and relational modeling;
+  - Normalization;
+  - SQL queries with aggregations, joins, and subqueries.
 
 ---
 
-### 🧠 Considerações Técnicas
+## 📊 Planned Reports and Charts
 
-- Todos os relatórios serão implementados com base em consultas SQL diretamente no PostgreSQL.
-- As consultas farão uso de:
-  - `JOIN` entre alunos, respostas, avaliações e questões;
-  - `GROUP BY` e funções como `AVG`, `COUNT`, `SUM`;
-  - Subconsultas para calcular rankings e comparações;
-  - Ordenações para apresentar resultados relevantes.
+The system will feature a series of reports generated from the completed assessments, aiming to provide relevant information for both teachers and students. The reports will utilize SQL operations such as aggregations, joins, ordering, grouping, and subqueries.
+
+---
+
+### 👨‍🏫 Reports for the Teacher
+
+1. **Class Average per Assessment**
+   - Shows the overall class average for each completed assessment.
+   - Chart: Bar or line (e.g., Assessment 1, Assessment 2...).
+
+2. **Assessment Comparison**
+   - Compares class performance across different assessments within a term.
+   - Chart: Grouped bar chart (by assessment and by student).
+
+3. **Average Evolution by Term**
+   - Displays the class average in the 1st and 2nd term of the subject.
+   - Chart: Line or comparative bar chart per term.
+
+4. **Questions with the Highest Error Rate**
+   - Lists the questions students got wrong the most.
+   - Chart: Table or horizontal bar chart with the accuracy rate.
+
+---
+
+### 👨‍🎓 Reports for the Student
+
+1. **Performance per Assessment**
+   - Shows the grade obtained in each assessment.
+   - Chart: Progress line or radar chart.
+
+2. **Comparison with Class Average**
+   - Compares the student's grade with the class average in an assessment.
+   - Chart: Side-by-side bar chart.
+
+3. **Evolution by Term**
+   - Shows the student's average in the 1st and 2nd term.
+   - Chart: Line or comparative bar chart.
+
+---
+
+### 🧠 Technical Considerations
+
+- All reports will be implemented based on SQL queries directly in PostgreSQL.
+- The queries will make use of:
+  - `JOIN` between students, answers, assessments, and questions;
+  - `GROUP BY` and functions like `AVG`, `COUNT`, `SUM`;
+  - Subqueries to calculate rankings and comparisons;
+  - Sorting to present relevant results.
