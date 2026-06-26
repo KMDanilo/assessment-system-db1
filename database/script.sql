@@ -1,0 +1,165 @@
+DROP TABLE IF EXISTS RESPOSTA_ALUNO CASCADE;
+DROP TABLE IF EXISTS REALIZACAO_AVALIACAO CASCADE;
+DROP TABLE IF EXISTS AVALIACAO_QUESTAO CASCADE;
+DROP TABLE IF EXISTS AVALIACAO CASCADE;
+DROP TABLE IF EXISTS OPCAO_QUESTAO CASCADE;
+DROP TABLE IF EXISTS QUESTAO CASCADE;
+DROP TABLE IF EXISTS BIMESTRE CASCADE;
+DROP TABLE IF EXISTS INSCRICAO_ALUNO_TURMA CASCADE;
+DROP TABLE IF EXISTS TURMA CASCADE;
+DROP TABLE IF EXISTS DISCIPLINA CASCADE;
+DROP TABLE IF EXISTS ALUNO CASCADE;
+DROP TABLE IF EXISTS PROFESSOR CASCADE;
+DROP TABLE IF EXISTS ADMINISTRADOR CASCADE;
+DROP TABLE IF EXISTS USUARIO CASCADE;
+
+DROP TYPE IF EXISTS status_bimestre_enum CASCADE;
+DROP TYPE IF EXISTS tipo_questao_enum CASCADE;
+DROP TYPE IF EXISTS status_realizacao_enum CASCADE;
+
+
+CREATE TYPE status_bimestre_enum AS ENUM ('Aberto', 'Fechado');
+CREATE TYPE tipo_questao_enum AS ENUM ('Objetiva', 'Subjetiva');
+CREATE TYPE status_realizacao_enum AS ENUM ('Não Iniciada', 'Em Andamento', 'Concluída', 'Corrigida');
+
+
+CREATE TABLE USUARIO (
+    ID_Usuario BIGSERIAL PRIMARY KEY,
+    Nome VARCHAR(255) NOT NULL, 
+    Email VARCHAR(255) NOT NULL UNIQUE, 
+    Senha VARCHAR(255) NOT NULL 
+);
+
+
+CREATE TABLE ADMINISTRADOR (
+    ID_Usuario BIGINT PRIMARY KEY, 
+    
+    CONSTRAINT fk_admin_usuario FOREIGN KEY (ID_Usuario) REFERENCES USUARIO(ID_Usuario) ON DELETE CASCADE ON UPDATE CASCADE 
+);
+
+
+CREATE TABLE PROFESSOR (
+    ID_Usuario BIGINT PRIMARY KEY, 
+    
+    CONSTRAINT fk_professor_usuario FOREIGN KEY (ID_Usuario) REFERENCES USUARIO(ID_Usuario) ON DELETE CASCADE ON UPDATE CASCADE 
+);
+
+
+CREATE TABLE ALUNO (
+    ID_Usuario BIGINT PRIMARY KEY, 
+    Matricula VARCHAR(50) UNIQUE, 
+    CONSTRAINT fk_aluno_usuario FOREIGN KEY (ID_Usuario) REFERENCES USUARIO(ID_Usuario) ON DELETE CASCADE ON UPDATE CASCADE 
+);
+
+
+CREATE TABLE DISCIPLINA (
+    ID_Disciplina BIGSERIAL PRIMARY KEY,
+    Nome_Disciplina VARCHAR(255) NOT NULL UNIQUE, 
+    Descricao TEXT,
+    Qtd_Horas_Semestre_Padrao INTEGER CHECK (Qtd_Horas_Semestre_Padrao > 0) 
+);
+
+
+CREATE TABLE TURMA (
+    ID_Turma BIGSERIAL PRIMARY KEY, 
+    Nome_Turma VARCHAR(100) NOT NULL UNIQUE,
+    Ano_Semestre VARCHAR(10) NOT NULL,
+    ID_Disciplina BIGINT NOT NULL,
+    ID_Professor_Responsavel BIGINT NOT NULL, 
+    CONSTRAINT fk_disciplina_turma FOREIGN KEY (ID_Disciplina) REFERENCES DISCIPLINA(ID_Disciplina) ON DELETE RESTRICT ON UPDATE CASCADE, 
+    CONSTRAINT fk_professor_responsavel_turma FOREIGN KEY (ID_Professor_Responsavel) REFERENCES PROFESSOR(ID_Usuario) ON DELETE RESTRICT ON UPDATE CASCADE 
+);
+
+
+CREATE TABLE INSCRICAO_ALUNO_TURMA (
+    ID_Aluno BIGINT NOT NULL, 
+    ID_Turma BIGINT NOT NULL,
+    Data_Inscricao DATE DEFAULT CURRENT_DATE,
+    CONSTRAINT fk_aluno_inscricao FOREIGN KEY (ID_Aluno) REFERENCES ALUNO(ID_Usuario) ON DELETE CASCADE ON UPDATE CASCADE, 
+    CONSTRAINT fk_turma_inscricao FOREIGN KEY (ID_Turma) REFERENCES TURMA(ID_Turma) ON DELETE CASCADE ON UPDATE CASCADE, 
+    PRIMARY KEY (ID_Aluno, ID_Turma) 
+);
+
+
+CREATE TABLE BIMESTRE (
+    ID_Bimestre BIGSERIAL PRIMARY KEY,
+    ID_Turma BIGINT NOT NULL,
+    Numero_Bimestre INTEGER NOT NULL CHECK (Numero_Bimestre IN (1, 2)), 
+    Data_Inicio DATE,
+    Data_Fim DATE,
+    Status status_bimestre_enum DEFAULT 'Aberto',
+    CONSTRAINT fk_turma_bimestre FOREIGN KEY (ID_Turma) REFERENCES TURMA(ID_Turma) ON DELETE CASCADE ON UPDATE CASCADE, 
+    UNIQUE (ID_Turma, Numero_Bimestre), 
+    CHECK (Data_Fim IS NULL OR Data_Inicio IS NULL OR Data_Fim >= Data_Inicio) 
+);
+
+
+CREATE TABLE QUESTAO (
+    ID_Questao BIGSERIAL PRIMARY KEY, 
+    Enunciado TEXT NOT NULL,
+    Tipo_Questao tipo_questao_enum NOT NULL,
+    ID_Professor_Criador BIGINT NOT NULL, 
+    Gabarito_Descritivo TEXT,
+    CONSTRAINT fk_professor_criador_questao FOREIGN KEY (ID_Professor_Criador) REFERENCES PROFESSOR(ID_Usuario) ON DELETE RESTRICT ON UPDATE CASCADE 
+);
+
+
+
+CREATE TABLE OPCAO_QUESTAO (
+    ID_Opcao BIGSERIAL PRIMARY KEY,
+    ID_Questao BIGINT NOT NULL,
+    Texto_Opcao TEXT NOT NULL,
+    Correta BOOLEAN NOT NULL DEFAULT FALSE,
+    CONSTRAINT fk_questao_opcao FOREIGN KEY (ID_Questao) REFERENCES QUESTAO(ID_Questao) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+
+CREATE TABLE AVALIACAO (
+    ID_Avaliacao BIGSERIAL PRIMARY KEY, 
+    ID_Bimestre BIGINT NOT NULL,
+    ID_Professor_Aplicador BIGINT NOT NULL, 
+    Titulo VARCHAR(255) NOT NULL,
+    Data_Hora_Disponibilizacao TIMESTAMP NOT NULL,
+    Tempo_Disponivel_Minutos INTEGER CHECK (Tempo_Disponivel_Minutos > 0), 
+    CONSTRAINT fk_bimestre_avaliacao FOREIGN KEY (ID_Bimestre) REFERENCES BIMESTRE(ID_Bimestre) ON DELETE CASCADE ON UPDATE CASCADE, 
+    CONSTRAINT fk_professor_aplicador_avaliacao FOREIGN KEY (ID_Professor_Aplicador) REFERENCES PROFESSOR(ID_Usuario) ON DELETE RESTRICT ON UPDATE CASCADE 
+);
+
+
+CREATE TABLE AVALIACAO_QUESTAO (
+    ID_Avaliacao BIGINT NOT NULL,
+    ID_Questao BIGINT NOT NULL,
+    Valor_Questao NUMERIC(5,2) NOT NULL CHECK (Valor_Questao >= 0), 
+    CONSTRAINT fk_avaliacao_aq FOREIGN KEY (ID_Avaliacao) REFERENCES AVALIACAO(ID_Avaliacao) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_questao_aq FOREIGN KEY (ID_Questao) REFERENCES QUESTAO(ID_Questao) ON DELETE RESTRICT ON UPDATE CASCADE, 
+    PRIMARY KEY (ID_Avaliacao, ID_Questao) 
+);
+
+
+CREATE TABLE REALIZACAO_AVALIACAO (
+    ID_Realizacao BIGSERIAL PRIMARY KEY, 
+    ID_Avaliacao BIGINT NOT NULL,
+    ID_Aluno BIGINT NOT NULL, 
+    Data_Hora_Inicio TIMESTAMP,
+    Data_Hora_Fim TIMESTAMP,
+    Nota_Obtida_Total NUMERIC(5,2) CHECK (Nota_Obtida_Total IS NULL OR Nota_Obtida_Total >= 0), 
+    Status_Realizacao status_realizacao_enum DEFAULT 'Não Iniciada',
+    CONSTRAINT fk_avaliacao_realizacao FOREIGN KEY (ID_Avaliacao) REFERENCES AVALIACAO(ID_Avaliacao) ON DELETE RESTRICT ON UPDATE CASCADE, 
+    CONSTRAINT fk_aluno_realizacao FOREIGN KEY (ID_Aluno) REFERENCES ALUNO(ID_Usuario) ON DELETE RESTRICT ON UPDATE CASCADE, 
+    UNIQUE (ID_Avaliacao, ID_Aluno), 
+    CHECK (Data_Hora_Fim IS NULL OR Data_Hora_Inicio IS NULL OR Data_Hora_Fim >= Data_Hora_Inicio) 
+);
+
+
+CREATE TABLE RESPOSTA_ALUNO (
+    ID_Realizacao BIGINT NOT NULL,
+    ID_Questao BIGINT NOT NULL,
+    ID_Opcao_Escolhida BIGINT, 
+    Texto_Resposta TEXT, 
+    Nota_Atribuida_Questao NUMERIC(5,2) CHECK (Nota_Atribuida_Questao IS NULL OR Nota_Atribuida_Questao >= 0), 
+    CONSTRAINT fk_realizacao_resposta FOREIGN KEY (ID_Realizacao) REFERENCES REALIZACAO_AVALIACAO(ID_Realizacao) ON DELETE CASCADE ON UPDATE CASCADE, 
+    CONSTRAINT fk_questao_resposta FOREIGN KEY (ID_Questao) REFERENCES QUESTAO(ID_Questao) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT fk_opcao_escolhida_resposta FOREIGN KEY (ID_Opcao_Escolhida) REFERENCES OPCAO_QUESTAO(ID_Opcao) ON DELETE SET NULL ON UPDATE CASCADE, 
+    PRIMARY KEY (ID_Realizacao, ID_Questao), 
+    CONSTRAINT chk_resposta_tipo CHECK ( (ID_Opcao_Escolhida IS NOT NULL AND Texto_Resposta IS NULL) OR (ID_Opcao_Escolhida IS NULL) ) 
+);
